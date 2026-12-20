@@ -4,15 +4,10 @@
 # TODO:
 # adjust health probe settings for faster NLB resolution on startup of forwarder?
 
-data "template_file" "fluentd" {
-  count    = var.enable_ec2_fluentd ? 1 : 0
-  template = file("templates/tasks/fluentd-aggregator.json")
-}
-
 resource "aws_ecs_task_definition" "fluentd_aggregator" {
   count = var.enable_ec2_fluentd ? 1 : 0
 
-  container_definitions = data.template_file.fluentd[0].rendered
+  container_definitions = templatefile("templates/tasks/fluentd-aggregator.json", {})
   family                = "fluentd"
 }
 
@@ -80,20 +75,13 @@ resource "aws_lb_target_group" "fluentd_aggregator" {
 ///
 ///////////////////////////////////////////////////
 
-data "template_file" "fluentd_forwarder" {
-  count    = var.enable_ec2_fluentd ? 1 : 0
-  template = file("templates/tasks/fluentd-forwarder.json")
-
-  vars = {
-    fluentd_aggregator_host = aws_lb.fluentd_aggregator[0].dns_name
-  }
-}
-
 resource "aws_ecs_task_definition" "fluentd_forwarder" {
   count = var.enable_ec2_fluentd ? 1 : 0
 
-  container_definitions = data.template_file.fluentd_forwarder[0].rendered
-  family                = "fluentd-forwarder"
+  container_definitions = templatefile("templates/tasks/fluentd-forwarder.json", {
+    fluentd_aggregator_host = aws_lb.fluentd_aggregator[0].dns_name
+  })
+  family = "fluentd-forwarder"
 
   volume {
     name      = "var_log"

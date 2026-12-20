@@ -1,18 +1,10 @@
-data "template_file" "signalfx" {
-  count = var.enable_ec2_signalfx ? 1 : 0
-
-  template = file("templates/tasks/signalfx.json")
-
-  vars = {
-    api_key = var.signalfx_api_key
-  }
-}
-
 resource "aws_ecs_task_definition" "signalfx" {
   count = var.enable_ec2_signalfx ? 1 : 0
 
-  container_definitions = data.template_file.signalfx[0].rendered
-  family                = "signalfx"
+  container_definitions = templatefile("templates/tasks/signalfx.json", {
+    api_key = var.signalfx_api_key
+  })
+  family = "signalfx"
 
   volume {
     name      = "root"

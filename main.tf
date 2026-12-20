@@ -44,14 +44,6 @@ resource "aws_ecs_cluster_capacity_providers" "default" {
   }
 }
 
-data "template_file" "cloud_init" {
-  template = file("${path.module}/templates/cloud-init.yml")
-
-  vars = {
-    cluster_name = var.name
-  }
-}
-
 
 resource "aws_security_group" "ecs_instance" {
   vpc_id = module.vpc.vpc_id
