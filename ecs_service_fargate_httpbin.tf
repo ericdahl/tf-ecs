@@ -1,11 +1,7 @@
-data "template_file" "httpbin_fargate" {
-  template = file("templates/tasks/httpbin-fargate.json")
-}
-
 resource "aws_ecs_task_definition" "httpbin_fargate" {
   count = var.enable_fargate_httpbin ? 1 : 0
 
-  container_definitions = data.template_file.httpbin_fargate.rendered
+  container_definitions = templatefile("templates/tasks/httpbin-fargate.json", {})
   family                = "httpbin-fargate"
 
   requires_compatibilities = [

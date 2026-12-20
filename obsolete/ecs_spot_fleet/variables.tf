@@ -5,7 +5,7 @@ variable "name" {
 variable "cluster_name" {}
 
 variable "subnets" {
-  type = "list"
+  type = list(string)
 }
 
 variable "valid_until" {}
@@ -25,7 +25,7 @@ variable "spot_price" {
 variable "instance_profile_name" {}
 
 variable "security_groups" {
-  type = "list"
+  type = list(string)
 }
 
 variable "user_data" {}

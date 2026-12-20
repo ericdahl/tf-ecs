@@ -2,16 +2,10 @@
  * Demo service that has special permissions granted to it via an IAM Task Role
  */
 
-data "template_file" "demo_iam" {
-  count = var.enable_ec2_demo_iam ? 1 : 0
-
-  template = file("templates/tasks/demo_iam.json")
-}
-
 resource "aws_ecs_task_definition" "demo_iam" {
   count = var.enable_ec2_demo_iam ? 1 : 0
 
-  container_definitions = data.template_file.demo_iam[0].rendered
+  container_definitions = templatefile("templates/tasks/demo_iam.json", {})
   family                = "demo_iam"
 
   # IAM Task role granting access to S3 list operation
