@@ -92,7 +92,7 @@ resource "aws_rds_cluster" "ghost" {
   cluster_identifier = "ghost"
 
   engine         = "aurora-mysql"
-  engine_version = "5.7.12"
+  engine_version = "8.0.mysql_aurora.3.10.0"
 
   database_name   = "ghostdb"
   master_username = "ghost"
@@ -111,9 +111,9 @@ resource "aws_rds_cluster_instance" "ghost" {
   cluster_identifier = aws_rds_cluster.ghost[0].id
 
   engine         = "aurora-mysql"
-  engine_version = "5.7.12"
+  engine_version = "8.0.mysql_aurora.3.10.0"
 
-  instance_class = "db.t2.small"
+  instance_class = "db.t3.medium"
 }
 
 resource "aws_db_subnet_group" "ghost" {
